@@ -5884,6 +5884,21 @@ function makeTruck(){
   ram.position.copy(base).add(top).multiplyScalar(.5);
   ram.scale.y=d.length();ram.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize())}
  setBed(0);
+ /* Model dump truck realistis (CC0, mint.gg) dimuat belakangan; truk kotak jadi cadangan */
+ if(!window.__truckGLB){window.__truckGLB=new Promise(res=>{
+   new THREE.GLTFLoader().load('https://mint.gg/free-3d-models/download/dump-truck.glb',gl=>res(gl.scene),undefined,()=>res(null))})}
+ window.__truckGLB.then(scene=>{if(!scene)return;
+   const model=scene.clone(true);
+   const bb=new THREE.Box3().setFromObject(model),size=bb.getSize(new THREE.Vector3());
+   const sc=8.8/Math.max(size.x,size.z);model.scale.setScalar(sc);
+   model.rotation.y=Math.PI/2;
+   const bb2=new THREE.Box3().setFromObject(model);
+   model.position.y=-bb2.min.y;
+   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   const keep=new Set([load,pour.pts]);
+   [...g.children].forEach(c=>{if(!keep.has(c))c.visible=false});
+   load.position.set(-.4,3.1,0);
+   g.add(model)});
  return{g,wheels,bedPivot,load,pour,phases,setBed,beaconMat};
 }
 function makeConveyor(len=17,rise=.34){
@@ -6186,6 +6201,17 @@ function buildOverview(){
   const digger=new THREE.Group(),arm=new THREE.Group();digger.add(box(1.1,.5,.8,M.yellow,0,.45,0),box(1.3,.3,1,M.rubber,0,.15,0),arm);
   arm.position.set(.4,.7,0);arm.add(pipe([0,0,0],[.8,.7,0],.09,M.yellow),pipe([.8,.7,0],[1.4,-.2,0],.07,M.yellow),box(.4,.3,.5,M.darkSteel,1.45,-.3,0));pit.add(digger);
   digger.scale.setScalar(1.7);digger.position.set(.9,.12,.7);
+  /* Model ekskavator realistis (CC0, mint.gg); ekskavator kotak jadi cadangan */
+  new THREE.GLTFLoader().load('https://mint.gg/free-3d-models/download/yellow-excavator.glb',gl=>{
+    const model=gl.scene,bb=new THREE.Box3().setFromObject(model),
+      size=bb.getSize(new THREE.Vector3());
+    model.scale.setScalar(3.6/Math.max(size.x,size.z));
+    model.rotation.y=Math.PI/2;
+    const bb2=new THREE.Box3().setFromObject(model);
+    model.position.y=-bb2.min.y;
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+    [...digger.children].forEach(c=>c.visible=false);
+    digger.add(model)},undefined,()=>{});
   const dust=pitTrucks.map(()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xcbb490,transparent:true,depthWrite:false,opacity:.32}));
    sp.scale.setScalar(1.5);pit.add(sp);return sp});
   updaters[0].push(t=>{const ph=t*.42;digger.rotation.y=Math.sin(ph)*.95;
