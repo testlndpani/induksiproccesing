@@ -6778,4 +6778,77 @@ cineBtn.onclick=()=>{cinema=!cinema;mainEl.classList.toggle('cinema',cinema);
 canvas.style.filter='contrast(1.1) saturate(1.15)';
 onresize=resize;resize();go(0);if(matchMedia('(prefers-reduced-motion: reduce)').matches){freeze=true;$('#freeze').textContent='▷'}frame(performance.now())
 </script>
+<style>
+/* Penyempurnaan: sound, sinematik smooth, POV smartphone */
+#cinebtn,#sndbtn{min-height:44px}
+#sndbtn{position:absolute;right:5%;top:calc(17% + 54px);z-index:7;padding:9px 15px;border-radius:30px;background:#12233f;color:#fff;font-weight:700;font-size:12px}
+main.cinema #sndbtn{top:auto;bottom:2%;right:calc(2% + 170px)}
+canvas{transition:transform 2.4s cubic-bezier(.22,.61,.36,1);will-change:transform}
+main.cinema canvas{transform:scale(1.03)}
+#cinecap{white-space:normal;width:min(92vw,900px);line-height:1.35}
+@media(max-aspect-ratio:1/1){
+ canvas{transform:translateY(-5%) scale(1.12)}
+ main.cinema canvas{transform:translateY(-3%) scale(1.15)}
+ header{padding-top:env(safe-area-inset-top)}
+ footer{bottom:calc(4% + env(safe-area-inset-bottom))}
+ #cinebtn{right:4%;top:auto;bottom:calc(13% + env(safe-area-inset-bottom))}
+ #sndbtn{right:4%;top:auto;bottom:calc(13% + 54px + env(safe-area-inset-bottom))}
+ main.cinema #cinebtn{bottom:calc(2% + env(safe-area-inset-bottom));right:4%}
+ main.cinema #sndbtn{bottom:calc(2% + env(safe-area-inset-bottom));right:calc(4% + 170px)}
+ nav button,.round{min-height:44px;min-width:44px}
+ article{top:15%}
+ #cinecap{bottom:16%;font-size:clamp(15px,4.6vw,24px)}
+}
+@media(prefers-reduced-motion:reduce){canvas{transition:none}main.cinema canvas{transform:none}}
+</style>
+<script>
+/* Sound ambience prosedural per adegan (WebAudio, tanpa file audio) */
+(()=>{let ctx,master,noiseGain,noiseFilter,hum,humGain,on=false,cur='';
+const PROFILES=[
+ [/open pit|drilling|blasting/i,{f:180,q:.6,noise:.20,hum:55,humG:.05,label:'alat berat'}],
+ [/hauling|truck/i,{f:240,q:.7,noise:.16,hum:70,humG:.045,label:'truk'}],
+ [/crushing|screening|crusher/i,{f:900,q:1.2,noise:.22,hum:90,humG:.05,label:'crusher'}],
+ [/stockpile|fob/i,{f:500,q:.8,noise:.12,hum:65,humG:.03,label:'stockpile'}],
+ [/heap leach|irigasi/i,{f:1400,q:.5,noise:.13,hum:0,humG:0,label:'aliran larutan'}],
+ [/pls|pond/i,{f:1100,q:.5,noise:.11,hum:50,humG:.02,label:'pompa pond'}],
+ [/adsorpsi|cic|karbon/i,{f:800,q:.6,noise:.09,hum:60,humG:.03,label:'kolom karbon'}],
+ [/acid|elution/i,{f:1000,q:.6,noise:.10,hum:75,humG:.03,label:'elution'}],
+ [/electrowinning|katoda/i,{f:2000,q:2,noise:.04,hum:120,humG:.035,label:'electrowinning'}],
+ [/smelting|lebur|furnace/i,{f:420,q:.5,noise:.18,hum:45,humG:.05,label:'furnace'}],
+ [/dore|bullion/i,{f:1600,q:1,noise:.03,hum:220,humG:.015,label:'dore'}],
+ [/apd|keselamatan|safety/i,{f:700,q:.6,noise:.05,hum:0,humG:0,label:'keselamatan'}],
+ [/darurat|emergency/i,{f:600,q:.8,noise:.06,hum:0,humG:0,label:'darurat'}]];
+const DEF={f:600,q:.6,noise:.07,hum:55,humG:.02,label:'plant'};
+function sceneText(){const c=document.querySelector('#cinecap');const h=document.querySelector('h1');
+ return ((c&&c.textContent)||'')+' '+((h&&h.textContent)||'')}
+function profile(){const t=sceneText();for(const[re,p]of PROFILES)if(re.test(t))return p;return DEF}
+function build(){ctx=new(window.AudioContext||window.webkitAudioContext)();
+ master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+ const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+ let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+ const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+ noiseFilter=ctx.createBiquadFilter();noiseFilter.type='bandpass';noiseFilter.frequency.value=600;noiseFilter.Q.value=.6;
+ noiseGain=ctx.createGain();noiseGain.gain.value=0;
+ src.connect(noiseFilter).connect(noiseGain).connect(master);src.start();
+ hum=ctx.createOscillator();hum.type='sawtooth';hum.frequency.value=55;
+ const hf=ctx.createBiquadFilter();hf.type='lowpass';hf.frequency.value=220;
+ humGain=ctx.createGain();humGain.gain.value=0;
+ hum.connect(hf).connect(humGain).connect(master);hum.start()}
+function apply(p){if(!ctx)return;const t=ctx.currentTime;
+ noiseFilter.frequency.setTargetAtTime(p.f,t,1.2);noiseFilter.Q.setTargetAtTime(p.q,t,1.2);
+ noiseGain.gain.setTargetAtTime(on?p.noise:0,t,1.2);
+ if(p.hum)hum.frequency.setTargetAtTime(p.hum,t,1.2);
+ humGain.gain.setTargetAtTime(on?p.humG:0,t,1.2);
+ master.gain.setTargetAtTime(on?.9:0,t,.8)}
+const btn=document.createElement('button');btn.id='sndbtn';btn.textContent='🔇 Suara: Mati';
+btn.setAttribute('aria-label','Nyalakan atau matikan suara ambience');
+document.querySelector('main').append(btn);
+btn.onclick=async()=>{if(!ctx)build();await ctx.resume();on=!on;
+ btn.textContent=on?'🔊 Suara: Nyala':'🔇 Suara: Mati';cur='';apply(profile())};
+setInterval(()=>{if(!on)return;const p=profile();
+ if(p.label!==cur){cur=p.label;apply(p)}},700);
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;
+ if(document.hidden)ctx.suspend();else if(on)ctx.resume()});
+})();
+</script>
 </html>
