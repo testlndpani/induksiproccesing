@@ -6281,7 +6281,7 @@ function buildOverview(){
  const pool=new THREE.Mesh(new THREE.BoxGeometry(1.4,.08,1),lava);pool.position.set(sx+1.7,.53,sz);g.add(pool);
  const haze=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xff7a12,transparent:true,depthWrite:false,opacity:.4}));haze.position.set(sx+1.2,2,sz);g.add(haze);
  const hot=new THREE.PointLight(0xff6a10,40,12);hot.position.set(sx+1.4,2.4,sz+.6);g.add(hot);
- const embers=Array.from({length:46},(_,i)=>{const o=new THREE.Mesh(new THREE.TetrahedronGeometry(.11),new THREE.MeshBasicMaterial({color:[0xff4a00,0xff9d00,0xffd21f][i%3],toneMapped:false}));g.add(o);return o});
+ const embers=Array.from({length:LOW?16:28},(_,i)=>{const o=new THREE.Mesh(new THREE.TetrahedronGeometry(.11),new THREE.MeshBasicMaterial({color:[0xff4a00,0xff9d00,0xffd21f][i%3],toneMapped:false}));g.add(o);return o});
  updaters[0].push(t=>{lavaTex.offset.set(Math.sin(t*.5)*.1,t*.45);
   const f=Math.sin(t*11)*Math.sin(t*7.3);stream.scale.z=1+f*.12;hot.intensity=40+f*18;haze.scale.setScalar(4.2+f*.7);
   embers.forEach((o,i)=>{const u=(t*(.5+(i%5)*.09)+i*.173)%1,a=i*2.4,fromPool=i%2;
@@ -6509,16 +6509,16 @@ const startTier=isMobile?(weakDevice?2:1):0;
 let tier=startTier,qualityMode='auto',fpsNow=0,frameCount=0,checkFrames=0,checkTime=0,coolChecks=0,renderCount=0,hudTime=0,useComposer=true;
 const perfBtn=document.querySelector('#perf');
 function applyQuality(){
- const pr=[Math.min(devicePixelRatio||1,2),Math.min(devicePixelRatio||1,1.15),.85][tier];
+ const pr=[Math.min(devicePixelRatio||1,1.5),Math.min(devicePixelRatio||1,1),.75][tier];
  renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);
  composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);
  bloom.enabled=tier===0;
- bloom.setSize(innerWidth/2,innerHeight/2);
+ bloom.setSize(innerWidth/4,innerHeight/4);
  useComposer=tier===0; // di HP render langsung: tanpa pass post-processing layar-penuh
  sky.visible=false;
  scene.background=skyTex;
  sun.castShadow=tier===0;
- const shadowSize=tier===0&&!isMobile?4096:1024;
+ const shadowSize=tier===0&&!isMobile?2048:1024;
  if(sun.shadow.mapSize.x!==shadowSize){sun.shadow.mapSize.set(shadowSize,shadowSize);
   if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  allParticles.forEach(p=>p.geo.setDrawRange(0,Math.ceil(p.count*[1,.65,.35][tier])));
@@ -6535,10 +6535,10 @@ function governQuality(dt){
   if(perfBtn){perfBtn.textContent='FPS '+fpsNow+' · '+
    (qualityMode==='auto'?'Otomatis · ':'Manual · ')+tierNames[tier];
    perfBtn.style.color=fpsNow>=45?'#7ee2b8':fpsNow>=28?'#ffca62':'#ff9386'}}
- if(checkTime>=1.4){const fps=checkFrames/checkTime;checkFrames=0;checkTime=0;
+ if(checkTime>=1){const fps=checkFrames/checkTime;checkFrames=0;checkTime=0;
   if(qualityMode!=='auto')return;
-  if(fps<32&&tier<2){tier++;coolChecks=0;applyQuality()}
-  else if(fps>58&&tier>startTier&&++coolChecks>=3){tier--;coolChecks=0;applyQuality()}}
+  if(fps<38&&tier<2){tier++;coolChecks=0;applyQuality()}
+  else if(fps>58&&tier>startTier&&++coolChecks>=5){tier--;coolChecks=0;applyQuality()}}
 }
 function resize(){
  w=innerWidth;h=innerHeight;portrait=w<=h;
@@ -6748,8 +6748,8 @@ ensureGroup=i=>{const fresh=!groups[i],g=styledEnsure(i);if(!fresh)return g;
   for(let j=0;j<n;j++){const a=r()*6.283,dist=4+Math.sqrt(r())*46,z=size*(.5+r());o.position.set(Math.cos(a)*dist,z*sy*.5,Math.sin(a)*dist);
    o.rotation.set(0,r()*6,0);o.scale.set(z,z*sy,z);o.updateMatrix();im.setMatrixAt(j,o.matrix)}
   im.castShadow=shadow;im.receiveShadow=true;g.add(im)};
- scatter(organic(new THREE.IcosahedronGeometry(1,1),.35,false),M.rock,LOW?250:1400,.11,.7,!LOW);
- scatter(new THREE.ConeGeometry(.35,1,5),new THREE.MeshStandardMaterial({color:0x8a8a4a,roughness:1}),LOW?80:420,.28,1.4,false);
+ scatter(organic(new THREE.IcosahedronGeometry(1,1),.35,false),M.rock,LOW?120:650,.11,.7,false);
+ scatter(new THREE.ConeGeometry(.35,1,5),new THREE.MeshStandardMaterial({color:0x8a8a4a,roughness:1}),LOW?40:200,.28,1.4,false);
  return g};
 const vig=document.createElement('div');vig.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 62% 48%,transparent 55%,#2a1a0a55)';
 canvas.after(vig);
