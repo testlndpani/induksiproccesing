@@ -54,6 +54,17 @@ article{top:max(122px,16%)}nav{margin-top:2px}#pins button{width:30px;height:30p
 @media(max-width:480px){header{gap:6px}header strong{font-size:12px}header svg{width:26px}header small{font-size:8px;letter-spacing:1.3px}#quiz,#play{font-size:12px;padding:7px}#pins button{width:28px;height:28px}#read{font-size:12px}dialog{padding:22px}}
 @media(max-height:735px) and (orientation:portrait){article{top:104px}article p{font-size:12px;margin:6px 0}h1,.detail h1{font-size:24px;margin:4px 0}#read{padding:7px 11px}header{top:8px}nav button{padding:6px 2px}}
 @media(max-height:530px) and (orientation:landscape){header svg,header strong{display:none}header span:first-child{display:none}#pins button{width:25px;height:25px;font-size:11px}.detail h1{font-size:24px}article{top:49%}#pins button.chosen:before{display:none}}
+
+@media(max-aspect-ratio:1/1){
+ /* HP: sembunyikan tombol sekunder, sisakan navigasi inti */
+ #perf,#fogbtn,#badge3d,#hint{display:none!important}
+ #mascotGuide{max-width:62vw!important;font-size:12px!important}
+ #cinebtn,#sndbtn{padding:7px 12px;font-size:11px;min-height:38px}
+ #cinebtn{bottom:calc(11% + env(safe-area-inset-bottom))}
+ #sndbtn{bottom:calc(11% + 46px + env(safe-area-inset-bottom))}
+ nav button{padding:6px 4px;font-size:11px}
+ article{top:14%}
+}
 @media(prefers-reduced-motion:reduce){#pins button:after{animation:none}}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;color:var(--gold)}
 #takeaway{pointer-events:none;max-width:390px;margin-top:14px;padding:12px 14px;border-left:3px solid var(--gold);background:#071b30b8;border-radius:0 10px 10px 0;font-size:13px;line-height:1.55}
@@ -6798,6 +6809,17 @@ main.cinema canvas{transform:scale(1.03)}
  nav button,.round{min-height:44px;min-width:44px}
  article{top:15%}
  #cinecap{bottom:16%;font-size:clamp(15px,4.6vw,24px)}
+}
+
+@media(max-aspect-ratio:1/1){
+ /* HP: sembunyikan tombol sekunder, sisakan navigasi inti */
+ #perf,#fogbtn,#badge3d,#hint{display:none!important}
+ #mascotGuide{max-width:62vw!important;font-size:12px!important}
+ #cinebtn,#sndbtn{padding:7px 12px;font-size:11px;min-height:38px}
+ #cinebtn{bottom:calc(11% + env(safe-area-inset-bottom))}
+ #sndbtn{bottom:calc(11% + 46px + env(safe-area-inset-bottom))}
+ nav button{padding:6px 4px;font-size:11px}
+ article{top:14%}
 }
 @media(prefers-reduced-motion:reduce){canvas{transition:none}main.cinema canvas{transform:none}}
 </style>
