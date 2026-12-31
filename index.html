@@ -6125,7 +6125,7 @@ function accessGate(){
 // ---- Adegan per bab ----
 const updaters=[[],[],[],[],[]];
 const KX=1.4,KZ=1.45,STATIONS=[[-21,-9],[-10.5,-9],[0,-13],[11,-9],[.3,-5],[20,0],[11.5,9],[3,9],[-6,9],[-14,9],[-21,9]];
-const TOUR=[0,1,2,3,5,6,7,8,9,10].map(i=>STATIONS[i]),HOLD=2.6,MOVE=2,TOURLEN=TOUR.length*(HOLD+MOVE)+2;
+const TOUR=[0,1,2,4,3,5,6,7,7,8,9,10].map(i=>STATIONS[i]).concat([[0,-2]]),HOLD=3,MOVE=2.2,TOURLEN=TOUR.length*(HOLD+MOVE)+2;
 let tourMark=null;const tourCam=new THREE.Vector3(),tourAim=new THREE.Vector3();
 // Titik aliran pada waktu t: diam di tiap stasiun, lalu bergerak halus ke berikutnya
 function tourPoint(t){const u=t%TOURLEN,n=TOUR.length-1,i=Math.min(n,Math.floor(u/(HOLD+MOVE)));
@@ -6200,26 +6200,26 @@ function buildOverview(){
  put(pit,-21,-9,1.16);tag('1. Open pit',-21,10.6,-9);
 
  // 2 & 4. truk angkut
- const trucks=[[-10.5,-9,'2. Truck hauling'],[11,-9,'4. Hauling ke pad']].map(([x,z,n])=>{const k=makeTruck();put(k.g,x,z,.62);tag(n,x,5,z);return k});
+ const trucks=[[-10.5,-9,'2. Truck hauling'],[11,-9,'5. Hauling ke pad']].map(([x,z,n])=>{const k=makeTruck();put(k.g,x,z,.62);tag(n,x,5,z);return k});
  // 3. crushing & stockpile
  const cr=makeCrusher();put(cr.g,0,-13,.5);updaters[0].push(cr.update);tag('3. Crushing circuit',0,6,-13);
- put(mesh(new THREE.ConeGeometry(2.6,2.4,32),M.ore,0,1.2),.3,-5);tag('Stockpile',.3,3.6,-5);
+ put(mesh(new THREE.ConeGeometry(2.6,2.4,32),M.ore,0,1.2),.3,-5);tag('4. Stockpile & FOB',.3,3.6,-5);
  // 5. heap leach pad berlapis
  [[9.6,.35,M.rust,.18],[9.3,.22,M.navy,.47],[9,.4,M.concrete,.78],[8,1.3,M.ore,1.63],[6.6,1.2,M.yellow,2.88],[5.2,.9,M.rust,3.93]]
   .forEach(([w,h,m,y])=>g.add(box(w,h,w*.8,m,20,y,0)));
  const dz=new THREE.Group();dz.add(box(1.5,.6,1,M.yellow,0,.5,0),box(.6,.6,.8,M.darkSteel,-.3,1.1,0),box(.2,.6,1.5,M.orange,1,.4,0),box(1.6,.35,.25,M.rubber,0,.18,.55),box(1.6,.35,.25,M.rubber,0,.18,-.55));
  dz.position.set(20,4.38,.8);g.add(dz);
  const dt=makeTruck();dt.g.position.set(19.4,4.38,-1);dt.g.scale.setScalar(.28);g.add(dt.g);
- tag('5. Heap leach pad',20,8,0);tag('KITA DI SINI',20,6.6,0,true);
+ tag('6. Heap leach pad',20,8,0);tag('KITA DI SINI',20,6.6,0,true);
  // 6-10. PLS, ADR, electrowinning, smelting, dore
- const pls=pond(6.5,4.6);put(pls.g,11.5,9);updaters[0].push(pls.update);tag('6. PLS pond',11.5,3.4,9);
+ const pls=pond(6.5,4.6);put(pls.g,11.5,9);updaters[0].push(pls.update);tag('7. PLS pond',11.5,3.4,9);
  for(let i=0;i<3;i++){const k=makeTank('CIC 0'+(i+1),8,2.2);put(k.g,.8+i*2.3,9,.4);updaters[0].push(k.update)}
- tag('7. ADR plant',3.1,5.4,9);
- g.add(box(4,1.2,2.6,M.steel,-6,.6,9));for(let i=0;i<5;i++)g.add(box(.16,1.5,2,M.rust,-7.4+i*.7,1.65,9));tag('8. Electrowinning',-6,3.8,9);
+ tag('8. ADR plant',3.1,5.4,9);
+ g.add(box(4,1.2,2.6,M.steel,-6,.6,9));for(let i=0;i<5;i++)g.add(box(.16,1.5,2,M.rust,-7.4+i*.7,1.65,9));tag('10. Electrowinning',-6,3.8,9);
  const pot=cyl(1.1,.8,1.8,M.darkSteel,-14.4,2,9);pot.rotation.z=-.7;g.add(pot,box(.4,2,2,M.steel,-15.6,1,9),box(1.6,.5,1.2,M.navy,-12.7,.25,9));
- const pour=cyl(.12,.09,1.6,new THREE.MeshBasicMaterial({color:0xffa21f}),-13,1.3,9);g.add(pour);tag('9. Smelting',-14,4.2,9);
+ const pour=cyl(.12,.09,1.6,new THREE.MeshBasicMaterial({color:0xffa21f}),-13,1.3,9);g.add(pour);tag('11. Smelting',-14,4.2,9);
  [[-22,.4],[-20.4,.4],[-21.2,1.15]].forEach(([x,y])=>{const b=cyl(.65,.9,.7,M.gold,x,y,9,4);b.rotation.y=Math.PI/4;b.scale.z=1.5;g.add(b)});
- tag('10. Dore bullion',-21,3.4,9);
+ tag('12. Dore bullion',-21,3.4,9);
  // panah alur + butiran bergerak
  const flows=[];
  const arrow=(pts,color)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p,.3)));
@@ -6656,8 +6656,8 @@ function followFlow(base,t,dt){
  const real=true;
  hlPanel.hidden=base!==5;const mg=document.querySelector('#mascotGuide');if(mg)mg.style.visibility=base===5?'hidden':'';scene.environment=real?envTex:null;sun.intensity=3.2;hemi.intensity=.55;
  if(!real||idx>1||!tourMark){tourAim.set(0,0,0);tourCam.set(0,0,0);return}
- const{i,p}=tourPoint(t),off=new THREE.Vector3(0,i===0?19:12.5+Math.sin(t*.3)*2.5,24-Math.sin(t*.4)*4).multiplyScalar(sR*(portrait?1.5:1)).applyAxisAngle(new THREE.Vector3(0,1,0),sAz+Math.sin(t*.16)*.55);
- const wantFov=cinema?36:42;
+ const{i,p}=tourPoint(t),off=new THREE.Vector3(0,i===0?30:21+Math.sin(t*.3)*3,42-Math.sin(t*.4)*5).multiplyScalar(sR*(portrait?1.35:1)).applyAxisAngle(new THREE.Vector3(0,1,0),sAz+Math.sin(t*.12)*.4);
+ const wantFov=cinema?40:42;
  if(Math.abs(camera.fov-wantFov)>.05){camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*2);camera.updateProjectionMatrix()}
  if(cinema){const bar=document.querySelector('#cinebar');
   if(bar)bar.style.width=((t%TOURLEN)/TOURLEN*100)+'%'}
@@ -6669,7 +6669,7 @@ function followFlow(base,t,dt){
  if(!tourCam.lengthSq()){tourCam.copy(camera.position);tourAim.copy(camTarget)}
  tourCam.lerp(want,k);tourAim.lerp(aim,k);camera.position.copy(tourCam);camera.lookAt(tourAim);
  tourMark.position.copy(p).setY(i===0?7.4:6.4+Math.sin(t*3)*.15);
- const st=i<5?0:i<7?1:i<9?2:3;tourMark.children.forEach((c,n)=>c.visible=n===st);
+ const st=i<6?0:i<8?1:i<10?2:3;tourMark.children.forEach((c,n)=>c.visible=n===st);
  tourMark.rotation.y=t*.5}
 function buildCutaway(){
  const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),U=V(0,1,0);
@@ -6756,16 +6756,19 @@ canvas.after(vig);
 const cineCap=document.createElement('div');cineCap.id='cinecap';
 const cineBar=document.createElement('div');cineBar.id='cinebar';
 document.querySelector('main').append(cineCap,cineBar);
-const CINE_NAMES=[['Open Pit','Bijih digali dari teras-teras tambang'],
- ['Truck Hauling','Ore diangkut menuju crushing circuit'],
- ['Crushing Circuit','Bijih diremukkan bertahap'],
- ['Hauling ke Pad','Bijih halus menuju heap leach'],
- ['Heap Leach','Larutan melindi emas dan perak'],
- ['Kolom CIC','Karbon aktif menangkap logam'],
- ['Elution','Logam dilepas dari karbon'],
- ['Electrowinning','Emas diendapkan di katoda'],
- ['Smelting','Dilebur menjadi dore bullion'],
- ['Dore Bullion','Hasil akhir Processing Plant']];
+const CINE_NAMES=[['1. Open Pit','Drilling, blasting, lalu excavator memuat ore ke truk'],
+ ['2. Truck Hauling','Ore diangkut dari pit menuju crushing circuit'],
+ ['3. Crushing & Screening','Jaw dan cone crusher meremukkan, screen memilah ukuran, ditambah lime'],
+ ['4. Stockpile & FOB','Ore halus ditimbun, lalu dimuat truk di FOB 2.500 ton'],
+ ['5. Hauling ke Pad','Ore diangkut dan ditumpuk di heap leach pad'],
+ ['6. Heap Leach','Stacking dan irigasi larutan sianida 10 L/m²/jam selama 120–150 hari'],
+ ['7. PLS Pond','Larutan kaya emas dan perak terkumpul; ILS dan BLS disirkulasikan kembali'],
+ ['8. Adsorpsi CIC','Karbon aktif menangkap emas dan perak dari PLS, target 95% Au'],
+ ['9. Acid Wash & Elution','Karbon dibersihkan HCl, logam dilepas elution Zadra, karbon diregenerasi'],
+ ['10. Electrowinning','Emas dan perak diendapkan di katoda menjadi sludge'],
+ ['11. Smelting','Sludge dikeringkan lalu dilebur ±1100°C dengan flux'],
+ ['12. Dore Bullion','Hasil akhir Processing Plant, siap dikirim ke pemurnian'],
+ ['Alur Lengkap','Open pit → OPP → HLO → ADR → dore bullion; air proses didetoksifikasi Caro’s Acid']];
 let cineShown=-1;
 const cineBtn=document.createElement('button');cineBtn.id='cinebtn';cineBtn.textContent='Mode sinematik';
 document.querySelector('main').append(cineBtn);
