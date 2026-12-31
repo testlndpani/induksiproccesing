@@ -6188,11 +6188,16 @@ function buildOverview(){
   digger.scale.setScalar(1.7);digger.position.set(.9,.12,.7);
   const dust=pitTrucks.map(()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xcbb490,transparent:true,depthWrite:false,opacity:.32}));
    sp.scale.setScalar(1.5);pit.add(sp);return sp});
-  updaters[0].push(t=>{arm.rotation.z=Math.sin(t*1.6)*.3-.1;digger.rotation.y=Math.sin(t*.55)*1.1;
-   pitTrucks.forEach((k,i)=>{const w=(t*k.sp+k.off*2)%2,up=w<1,u=up?w:2-w,
+  updaters[0].push(t=>{const ph=t*.42;digger.rotation.y=Math.sin(ph)*.95;
+   arm.rotation.z=-.08+Math.sin(ph+1.15)*.26;
+   pitTrucks.forEach((k,i)=>{const w=(t*k.sp*.8+k.off*2)%2,up=w<1,uu=up?w:2-w,
+     u=uu*.65+(uu*uu*(3-2*uu))*.35,
      p=road.getPointAt(u),d=road.getTangentAt(u),sgn=up?1:-1;
-    k.g.position.set(p.x,p.y+.06+Math.abs(Math.sin(t*7+i*2))*.03,p.z);
-    k.g.rotation.set(0,Math.atan2(-d.z*sgn,d.x*sgn),0);
+    k.g.position.set(p.x,p.y+.06+Math.abs(Math.sin(t*4.5+i*2))*.015,p.z);
+    const want=Math.atan2(-d.z*sgn,d.x*sgn);
+    if(k.ry===undefined)k.ry=want;
+    let da=want-k.ry;da=Math.atan2(Math.sin(da),Math.cos(da));k.ry+=da*.06;
+    k.g.rotation.set(0,k.ry,0);
     k.load.visible=up;
     dust[i].position.set(p.x-d.x*sgn*.8,p.y+.35,p.z-d.z*sgn*.8);
     dust[i].material.opacity=.2+.14*Math.sin(t*3+i*2)})});}
@@ -6308,8 +6313,12 @@ function buildOverview(){
   const carry=[[-9.6,-18.2,'nug'],[-21.6,-28,'bar']].flatMap(([a,b,kind])=>[0,1,2].map(i=>{const q=new THREE.Group();
    if(kind==='bar')q.add(cyl(.3,.45,.3,GOLD,0,0,0,4));else{q.add(box(1,.12,.8,M.darkSteel,0,-.25,0));for(const[x,z]of[[-.2,0],[.22,.15],[.1,-.18]])q.add(mesh(organic(new THREE.IcosahedronGeometry(.27,1),.35,false),GOLD,x,0,z))}
    q.children[0].rotation.y=Math.PI/4*(kind==='bar');g.add(q);return{q,a,b,o:i/3}}));
-  updaters[0].push(t=>{for(const h of haul){const w=(t*.055+h.o)%1,go=w<.6,u=go?w/.6:1-(w-.6)/.4,p=h.c.getPointAt(u),d=h.c.getTangentAt(u),s=go?1:-1;
-     h.g.position.set(p.x,Math.abs(Math.sin(t*9))*.04,p.z);h.g.rotation.y=Math.atan2(-d.z*s,d.x*s);h.load.visible=go}
+  updaters[0].push(t=>{for(const h of haul){const w=(t*.045+h.o)%1,go=w<.6,uu=go?w/.6:1-(w-.6)/.4,u=uu*.65+(uu*uu*(3-2*uu))*.35,p=h.c.getPointAt(u),d=h.c.getTangentAt(u),s=go?1:-1;
+     h.g.position.set(p.x,Math.abs(Math.sin(t*5))*.018,p.z);
+     const want=Math.atan2(-d.z*s,d.x*s);
+     if(h.ry===undefined)h.ry=want;
+     let da=want-h.ry;da=Math.atan2(Math.sin(da),Math.cos(da));h.ry+=da*.06;
+     h.g.rotation.y=h.ry;h.load.visible=go}
    for(const c of carry){const u=(t*.12+c.o)%1;c.q.position.set(c.a+(c.b-c.a)*u,1,9*KZ);c.q.scale.setScalar(Math.min(1,u*6,(1-u)*6))}});}
  return g;
 }
@@ -6374,9 +6383,9 @@ function buildHLO(){
  updaters[2].push(t=>{
   const dx=4+Math.sin(t*.6)*2;dozer.position.x=dx;
   dust.forEach((s,i)=>{const u=(t*.6+i/8)%1;s.position.set(dx+2.3+u*1.6,1.3+u*1.4,2+Math.sin(i*2.4)*1.4);s.scale.setScalar(.6+u*1.8);s.material.opacity=.5*(1-u)});
-  bucket.rotation.z=-.15+Math.max(0,Math.sin(t*.8))*.55;loader.position.x=11+Math.sin(t*.4)*1.2;
-  up.rotation.y=Math.sin(t*.5)*.7;boom.rotation.z=Math.sin(t)*.16;
-  truck.g.position.x=((t*1.2+8)%16)+1;flag.rotation.y=Math.sin(t*4)*.3;
+  bucket.rotation.z=-.15+Math.max(0,Math.sin(t*.55))*.5;loader.position.x=11+Math.sin(t*.3)*1.1;
+  up.rotation.y=Math.sin(t*.38)*.65;boom.rotation.z=Math.sin(t*.7)*.14;
+  {const w=((t*.07)+.5)%2,uu=w<1?w:2-w;truck.g.position.x=1+16*(uu*.7+(uu*uu*(3-2*uu))*.3);truck.g.rotation.y=w<1?0:Math.PI}flag.rotation.y=Math.sin(t*4)*.3;
   fit.forEach((f,i)=>f.aR.rotation.x=-1.15+Math.sin(t*3+i*2)*.18);
   glow.scale.setScalar(1.6+Math.abs(Math.sin(t*23)*Math.sin(t*11))*1.4);
   sparks.forEach((s,i)=>{const u=(t*1.7+i*.137)%1,a=i*2.4;s.position.set(-5.6+Math.cos(a)*u*1.6,1.2+u*1.8-u*u*2.8,4.3+Math.sin(a)*u*1.6);s.scale.setScalar(1-u)})});
