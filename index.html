@@ -5886,7 +5886,7 @@ function makeTruck(){
  setBed(0);
  /* Model dump truck realistis (CC0, mint.gg) dimuat belakangan; truk kotak jadi cadangan */
  if(!window.__truckGLB){window.__truckGLB=new Promise(res=>{
-   new THREE.GLTFLoader().load('https://mint.gg/free-3d-models/download/dump-truck.glb',gl=>res(gl.scene),undefined,()=>res(null))})}
+   new THREE.GLTFLoader().load('https://cdn.mint.gg/owned-artifacts/e9a6bb7bc35e88db0cbfb2a98c3cf9951a14573931d574797a3730a5151ed4da',gl=>res(gl.scene),undefined,()=>res(null))})}
  window.__truckGLB.then(scene=>{if(!scene)return;
    const model=scene.clone(true);
    const bb=new THREE.Box3().setFromObject(model),size=bb.getSize(new THREE.Vector3());
@@ -6202,7 +6202,7 @@ function buildOverview(){
   arm.position.set(.4,.7,0);arm.add(pipe([0,0,0],[.8,.7,0],.09,M.yellow),pipe([.8,.7,0],[1.4,-.2,0],.07,M.yellow),box(.4,.3,.5,M.darkSteel,1.45,-.3,0));pit.add(digger);
   digger.scale.setScalar(1.7);digger.position.set(.9,.12,.7);
   /* Model ekskavator realistis (CC0, mint.gg); ekskavator kotak jadi cadangan */
-  new THREE.GLTFLoader().load('https://mint.gg/free-3d-models/download/yellow-excavator.glb',gl=>{
+  new THREE.GLTFLoader().load('https://cdn.mint.gg/owned-artifacts/f1d7add890ea31cb6094f042b25dcaac20a9b71f16c63326a46f4ad36cec472c',gl=>{
     const model=gl.scene,bb=new THREE.Box3().setFromObject(model),
       size=bb.getSize(new THREE.Vector3());
     model.scale.setScalar(3.6/Math.max(size.x,size.z));
