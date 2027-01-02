@@ -123,6 +123,8 @@ main.cinema:before,main.cinema:after{content:'';position:absolute;left:0;right:0
 #cinecap{position:absolute;left:50%;bottom:13.5%;transform:translateX(-50%);z-index:7;color:#fff;text-align:center;
  font-size:clamp(17px,2.6vw,30px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;
  text-shadow:0 2px 18px #000c;opacity:0;transition:opacity .6s ease;pointer-events:none;white-space:nowrap}
+#cinecap .stat{display:block;font-size:clamp(30px,5.5vw,58px);font-weight:800;color:#ffd579;
+ letter-spacing:.02em;text-shadow:0 3px 24px #000d;margin-bottom:2px}
 #cinecap small{display:block;font-size:clamp(11px,1.3vw,15px);font-weight:500;letter-spacing:.22em;color:#ffd579;margin-top:4px}
 main.cinema #cinecap{opacity:1}
 #cinecap.swap{opacity:0!important}
@@ -6300,6 +6302,19 @@ function buildOverview(){
   updaters[0].push(t=>{for(const h of haul){const w=(t*.055+h.o)%1,go=w<.6,u=go?w/.6:1-(w-.6)/.4,p=h.c.getPointAt(u),d=h.c.getTangentAt(u),s=go?1:-1;
      h.g.position.set(p.x,Math.abs(Math.sin(t*9))*.04,p.z);h.g.rotation.y=Math.atan2(-d.z*s,d.x*s);h.load.visible=go}
    for(const c of carry){const u=(t*.12+c.o)%1;c.q.position.set(c.a+(c.b-c.a)*u,1,9*KZ);c.q.scale.setScalar(Math.min(1,u*6,(1-u)*6))}});}
+ {const path=new THREE.CatmullRomCurve3(TOUR.slice(0,12).map(([x,z])=>new THREE.Vector3(x*KX,2.6,z*KZ)));
+  const line=new THREE.Mesh(new THREE.TubeGeometry(path,180,.07,5),
+   new THREE.MeshBasicMaterial({color:0xffc445,transparent:true,opacity:.35}));
+  g.add(line);
+  const N=LOW?36:70,pos=new Float32Array(N*3);
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffd579,size:.55,map:softTex,
+   transparent:true,depthWrite:false,opacity:.95}));
+  g.add(pts);
+  updaters[0].push(t=>{for(let i=0;i<N;i++){const u=(t*.02+i/N)%1,q=path.getPointAt(u);
+    pos[i*3]=q.x;pos[i*3+1]=q.y+Math.sin(t*3+i)*.18;pos[i*3+2]=q.z}
+   geo.attributes.position.needsUpdate=true});}
  return g;
 }
 function buildOPP(){
@@ -6656,14 +6671,17 @@ function followFlow(base,t,dt){
  const real=true;
  hlPanel.hidden=base!==5;const mg=document.querySelector('#mascotGuide');if(mg)mg.style.visibility=base===5?'hidden':'';scene.environment=real?envTex:null;sun.intensity=3.2;hemi.intensity=.55;
  if(!real||idx>1||!tourMark){tourAim.set(0,0,0);tourCam.set(0,0,0);return}
- const{i,p}=tourPoint(t),off=new THREE.Vector3(0,i===0?30:21+Math.sin(t*.3)*3,42-Math.sin(t*.4)*5).multiplyScalar(sR*(portrait?1.35:1)).applyAxisAngle(new THREE.Vector3(0,1,0),sAz+Math.sin(t*.12)*.4);
+ const{i,p}=tourPoint(t),phase=(t%(HOLD+MOVE))/HOLD,push=phase<1?1-.13*(phase*phase*(3-2*phase)):1,
+ off=new THREE.Vector3(0,i===0?30:21+Math.sin(t*.3)*3,42-Math.sin(t*.4)*5)
+  .multiplyScalar(sR*(portrait?1.35:1)*push)
+  .applyAxisAngle(new THREE.Vector3(0,1,0),sAz+Math.sin(t*.12)*.4);
  const wantFov=cinema?40:42;
  if(Math.abs(camera.fov-wantFov)>.05){camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*2);camera.updateProjectionMatrix()}
  if(cinema){const bar=document.querySelector('#cinebar');
   if(bar)bar.style.width=((t%TOURLEN)/TOURLEN*100)+'%'}
  if(cinema&&i!==cineShown){cineShown=i;const cap=document.querySelector('#cinecap');
   if(cap&&CINE_NAMES[i]){cap.classList.add('swap');
-   setTimeout(()=>{cap.innerHTML=CINE_NAMES[i][0]+'<small>'+CINE_NAMES[i][1]+'</small>';
+   setTimeout(()=>{cap.innerHTML='<span class="stat">'+(CINE_STATS[i]||'')+'</span>'+CINE_NAMES[i][0]+'<small>'+CINE_NAMES[i][1]+'</small>';
     cap.classList.remove('swap')},260)}}
  const aim=p.clone().setY(1.6),want=aim.clone().add(off),k=1-Math.exp(-dt*3.2);
  if(!tourCam.lengthSq()){tourCam.copy(camera.position);tourAim.copy(camTarget)}
@@ -6769,6 +6787,9 @@ const CINE_NAMES=[['1. Open Pit','Drilling, blasting, lalu excavator memuat ore 
  ['11. Smelting','Sludge dikeringkan lalu dilebur ±1100°C dengan flux'],
  ['12. Dore Bullion','Hasil akhir Processing Plant, siap dikirim ke pemurnian'],
  ['Alur Lengkap','Open pit → OPP → HLO → ADR → dore bullion; air proses didetoksifikasi Caro’s Acid']];
+const CINE_STATS=['1 ton ore','ore → crusher','80 → 16 → <2','FOB 2.500 ton','ore → heap pad',
+ '10 L/m²/jam · 120–150 hari','PLS kaya Au/Ag','target 95% Au','135–160°C','sludge katoda',
+ '±1100°C','dore bullion','OPP → HLO → ADR'];
 let cineShown=-1;
 const cineBtn=document.createElement('button');cineBtn.id='cinebtn';cineBtn.textContent='Mode sinematik';
 document.querySelector('main').append(cineBtn);
