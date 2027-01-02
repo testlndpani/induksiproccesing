@@ -1117,7 +1117,7 @@ if(!window.__pwClick){window.__pwClick=true;
    -((e.clientY-r.top)/r.height)*2+1),camera);
   const hits=ray.intersectObjects(scene.children,true);
   for(const h of hits){let o=h.object;
-   while(o){if(o.userData&&o.userData.pullwire){o.userData.pullwire();return}o=o.parent}}}})}
+   while(o){if(o.userData&&o.userData.pullwire){o.userData.pullwire();return}o=o.parent}}}})
 function makeCrusher(){
  const g=new THREE.Group();
  for(const[x,z]of[[-2.6,-2],[2.6,-2],[-2.6,2],[2.6,2]])
