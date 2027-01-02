@@ -5510,7 +5510,7 @@ $('#close').onclick=()=>{D.classList.remove('library');D.close()};
  const guide=document.createElement('div');guide.id='mascotGuide';
  guide.innerHTML='<div id="mascotBubble"><b id="mascotName"></b><span id="mascotTip"></span></div>'+
   '<img id="mascotImg" alt="Maskot pemandu induksi">';
- document.querySelector('main').append(guide,massBar,cineSub,cineCredit);
+ document.querySelector('main').append(guide);
  const img=guide.querySelector('#mascotImg'),bubble=guide.querySelector('#mascotBubble');
  img.onclick=()=>bubble.classList.toggle('hidden');
  window.updateMascot=function(i){
@@ -6921,7 +6921,7 @@ const massBar=document.createElement('div');massBar.id='massbar';
 const cineSub=document.createElement('div');cineSub.id='cinesub';
 const cineCredit=document.createElement('div');cineCredit.id='cinecredit';
 cineCredit.textContent='Sumber: Materi Induksi Processing Plant · Pani Gold Mine';
-document.querySelector('main').append(cineCap,cineBar);
+document.querySelector('main').append(cineCap,cineBar,massBar,cineSub,cineCredit);
 const CINE_NAMES=[['1. Open Pit','Drilling, blasting, lalu excavator memuat ore ke truk'],
  ['2. Truck Hauling','Ore diangkut dari pit menuju crushing circuit'],
  ['3. Crushing & Screening','Jaw dan cone crusher meremukkan, screen memilah ukuran, ditambah lime'],
