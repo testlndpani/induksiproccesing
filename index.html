@@ -151,7 +151,7 @@ dialog.library input[type=search],.libSection{background:#fff;color:#12233f;bord
 button:focus-visible{color:inherit}
 </style>
 <main aria-label="Induksi interaktif Processing Plant"><canvas aria-hidden="true"></canvas><div class="veil"></div>
-<div id="pins"></div><div id="badge3d"><b>3D</b> · Seret untuk memutar · Cubit / Ctrl+scroll untuk zoom</div><button id="perf" title="Ketuk untuk ganti mode kualitas">FPS —</button><header><span><svg width="38" height="38" viewBox="0 0 40 40" fill="#ffca62"><path d="M0 30 16 5 21 13 10 30ZM14 30 27 10 40 30 31 30 27 23 23 30Z"/></svg><strong>PANI GOLD MINE<small>Processing Plant</small></strong></span><nav></nav><span><button id="materi">Materi</button><button id="glossary">Istilah</button><button id="quiz">Latihan</button><button id="play">▷ Putar tur</button></span></header>
+<div id="pins"></div><div id="badge3d"><b>3D</b> · Seret untuk memutar · Cubit / Ctrl+scroll untuk zoom</div><button id="perf" title="Ketuk untuk ganti mode kualitas">FPS —<br><small style="font-size:9px;opacity:.65;font-weight:600">v26</small></button><header><span><svg width="38" height="38" viewBox="0 0 40 40" fill="#ffca62"><path d="M0 30 16 5 21 13 10 30ZM14 30 27 10 40 30 31 30 27 23 23 30Z"/></svg><strong>PANI GOLD MINE<small>Processing Plant</small></strong></span><nav></nav><span><button id="materi">Materi</button><button id="glossary">Istilah</button><button id="quiz">Latihan</button><button id="play">▷ Putar tur</button></span></header>
 <article aria-live="polite"><small id="label"></small><h1></h1><p></p><div id="takeaway"></div><button id="read">Mulai dari OPP</button></article>
 <footer><div id="count"></div><div id="track"><div id="progress"></div></div><div id="hint">Titik dijelajahi: 0/36 · Pilih angka atau scroll</div><button class="round" id="freeze" title="Jeda atau lanjutkan animasi" aria-label="Jeda atau lanjutkan animasi">Ⅱ</button><button class="round" id="prev" aria-label="Sebelumnya">←</button><button class="round" id="next" aria-label="Berikutnya">→</button></footer>
 </main>
@@ -6585,7 +6585,7 @@ function applyQuality(){
  if(sun.shadow.mapSize.x!==shadowSize){sun.shadow.mapSize.set(shadowSize,shadowSize);
   if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  allParticles.forEach(p=>p.geo.setDrawRange(0,Math.ceil(p.count*[1,.65,.35][tier])));
- if(perfBtn)perfBtn.textContent='FPS — · '+(qualityMode==='auto'?'Otomatis · ':'')+tierNames[tier];
+ if(perfBtn)perfBtn.innerHTML='FPS — · '+(qualityMode==='auto'?'Otomatis · ':'')+tierNames[tier]+'<br><small style="font-size:9px;opacity:.65;font-weight:600">v26</small>';
 }
 if(perfBtn)perfBtn.onclick=()=>{
  if(qualityMode==='auto'){qualityMode='manual';tier=0}
@@ -6595,8 +6595,8 @@ if(perfBtn)perfBtn.onclick=()=>{
 function governQuality(dt){
  frameCount++;checkFrames++;checkTime+=dt;hudTime+=dt;
  if(hudTime>=.5){fpsNow=Math.round(checkFrames/Math.max(checkTime,.001));hudTime=0;
-  if(perfBtn){perfBtn.textContent='FPS '+fpsNow+' · '+
-   (qualityMode==='auto'?'Otomatis · ':'Manual · ')+tierNames[tier];
+  if(perfBtn){perfBtn.innerHTML='FPS '+fpsNow+' · '+
+   (qualityMode==='auto'?'Otomatis · ':'Manual · ')+tierNames[tier]+'<br><small style="font-size:9px;opacity:.65;font-weight:600">v26</small>';
    perfBtn.style.color=fpsNow>=45?'#7ee2b8':fpsNow>=28?'#ffca62':'#ff9386'}}
  if(checkTime>=1){const fps=checkFrames/checkTime;checkFrames=0;checkTime=0;
   if(qualityMode!=='auto')return;
