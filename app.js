@@ -103,8 +103,8 @@ const briefItems=[
  ['Posisi tubuh dan layar','Duduk dengan punggung tersangga dan leher rileks. Letakkan layar di depan Anda. Atur pencahayaan agar tidak silau. Perbesar teks jika sulit dibaca.']
 ];
 const deviceGuide=[['laptop','Laptop','Minimal','50 cm'],['mobile','Ponsel','Sekitar','40–50 cm']];
-cut('welcome',0,'Pembuka',[0,9,'Induksi Processing Plant','Selamat datang! Bersama AFID dan RITSA, kenali cara kerja aman dari pit hingga pencetakan doré.',
- [-133,103,133],[-48,0,-8],[-95,108,121],[-33,0,-5],49,'Pembuka',[-42,0,-6],'AFID memandu alur pengolahan bijih. RITSA mendampingi Anda dalam induksi keselamatan dan latihan.']);
+cut('welcome',0,'Pembuka',[0,9,'Induksi Processing Plant','Selamat datang! Bersama FAQIH dan MIMMA, kenali cara kerja aman dari pit hingga pencetakan doré.',
+ [-133,103,133],[-48,0,-8],[-95,108,121],[-33,0,-5],49,'Pembuka',[-42,0,-6],'FAQIH memandu alur pengolahan bijih. MIMMA mendampingi Anda dalam induksi keselamatan dan latihan.']);
 const introReel=[
  ['briefing',0,15,'Induksi online','Safety Briefing Online','Pilih tempat tenang yang terlindung dari hujan dan panas. Hentikan sesi jika kondisi sekitar tidak aman.',
  [-95,108,121],[-33,0,-5],[-66,82,111],[-25,3,-7],
@@ -402,7 +402,7 @@ function greet(host,text){
  info('<div class="guideHero" data-host="'+host+'"><div><strong>'+host+'</strong><span>'+text+'</span></div></div>')
 }
 function library(){
- openPanel('Pani Gold Mine','Materi induksi');greet('AFID','Pilih area yang ingin Anda jelajahi, dari pit hingga Gold Room.');
+ openPanel('Pani Gold Mine','Materi induksi');greet('FAQIH','Pilih area yang ingin Anda jelajahi, dari pit hingga Gold Room.');
  action('Induksi keselamatan · 6 topik',guideHub);action('Alur pengolahan',contents);action('Diagram dan peta · 7 gambar',referenceMenu);action('Keselamatan area · 11 topik',hazardHub);action('Tanggap darurat',()=>hazardPanel(10));action('Jalur OPP · CV001–CV006',circuit);action('Istilah proses',glossary);
  action('Titik kumpul dan denah',()=>guidePanel(3));action('Kontak dan kanal radio',()=>guidePanel(4));action('Peta lalu lintas',()=>guidePanel(5));
  button(section,parked.quiz.length?'Buka kembali latihan':'Mulai latihan',()=>question(0,0),'primary');
@@ -495,7 +495,7 @@ quiz.unshift(['Ke mana bijih dari pit dibawa sebelum masuk ke crusher?',['Area p
 ['Apa peran karbon aktif dalam proses adsorpsi?',['Menangkap logam terlarut','Meremukkan bijih','Mencetak doré'],0,'Pada tahap adsorpsi, logam terlarut menempel pada karbon aktif.']);
 function question(i,score){
  if(i===0&&parked.quiz.length)return restorePanel('quiz');
- if(i===quiz.length){openPanel('Hasil latihan',score+' dari '+i+' jawaban benar');dialog.dataset.quiz='true';greet('AFID',score===i?'Semua jawaban benar. Terima kasih sudah mengikuti induksi bersama kami.':'Terima kasih sudah berlatih. Tinjau lagi topik yang belum Anda kuasai.');action('Ulangi latihan',()=>question(0,0));back();return}
+ if(i===quiz.length){openPanel('Hasil latihan',score+' dari '+i+' jawaban benar');dialog.dataset.quiz='true';greet('FAQIH',score===i?'Semua jawaban benar. Terima kasih sudah mengikuti induksi bersama kami.':'Terima kasih sudah berlatih. Tinjau lagi topik yang belum Anda kuasai.');action('Ulangi latihan',()=>question(0,0));back();return}
  let [q,opts,ans,reason]=quiz[i];openPanel('Latihan   '+(i+1)+' / '+quiz.length,q);
  dialog.dataset.quiz='true';dialog.dataset.progress=(i+1)+'/'+quiz.length;
  let buttons=opts.map((s,j)=>button(section,s,()=>{
@@ -547,7 +547,7 @@ function guideScene(row){
 const guideNames=['Induksi online','Nilai perusahaan','Golden Rules','Titik kumpul','Kontak dan radio','Lalu lintas'];
 const guideAreas=['OPP','HLO','ADR'];
 function guideHub(){
- openPanel('Pani Gold Mine','Induksi keselamatan');greet('RITSA','Mulai dengan persiapan sesi, lalu kenali aturan dan jalur evakuasi.');
+ openPanel('Pani Gold Mine','Induksi keselamatan');greet('MIMMA','Mulai dengan persiapan sesi, lalu kenali aturan dan jalur evakuasi.');
  guideTitles.forEach((t,k)=>action('<span><b>'+two(k+1)+'</b>　'+t+'</span>',()=>guidePanel(k)));
  if(rendererReady)button(section,'Putar induksi',()=>{jump(0);resumeAfter=true;dialog.close()},'primary');
  action('Keselamatan area · 11 topik',hazardHub);action('Semua materi',library)
@@ -741,7 +741,7 @@ function topicsFor(c){
  return custom[c.id]||[[],[3,1],[0,1],[4,5],[8,9],[1,10]][c[0]]
 }
 function hazardHub(){
- openPanel('Pani Gold Mine  /  K3','Keselamatan area');dialog.dataset.guide='true';greet('RITSA','Pilih topik untuk mengenali bahaya dan tindakan yang perlu Anda ambil.');
+ openPanel('Pani Gold Mine  /  K3','Keselamatan area');dialog.dataset.guide='true';greet('MIMMA','Pilih topik untuk mengenali bahaya dan tindakan yang perlu Anda ambil.');
  hazardNames.forEach((name,i)=>{
   if([0,3,7,10].includes(i))sub(({0:'Persiapan dan peralatan',3:'Heap Leach',7:'ADR dan reagen',10:'Keadaan darurat'})[i]);
   action('<span class="hazName"><b>'+two(i+1)+'</b>'+name+'</span>',()=>hazardPanel(i))
